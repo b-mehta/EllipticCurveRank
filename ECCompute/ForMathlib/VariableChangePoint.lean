@@ -76,7 +76,7 @@ theorem equation_variableChange_iff :
   rw [equation_iff, equation_iff, mapX, mapY, variableChange_a₁, variableChange_a₂,
     variableChange_a₃, variableChange_a₄, variableChange_a₆, Units.val_inv_eq_inv_val]
   field_simp [hu]
-  constructor <;> intro h <;> linear_combination h
+  grind
 
 /-- Nonsingularity transfers forward along the change of variables. -/
 theorem nonsingular_variableChange_iff :
