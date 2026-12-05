@@ -74,8 +74,9 @@ theorem equation_variableChange_iff :
     W.toAffine.Equation x y ↔ (C • W).toAffine.Equation (C.mapX x) (C.mapY x y) := by
   have hu : (C.u : ℚ) ≠ 0 := u_ne_zero
   rw [equation_iff, equation_iff, mapX, mapY, variableChange_a₁, variableChange_a₂,
-    variableChange_a₃, variableChange_a₄, variableChange_a₆]
-  grind [Units.val_inv_eq_inv_val]
+    variableChange_a₃, variableChange_a₄, variableChange_a₆, Units.val_inv_eq_inv_val]
+  field_simp [hu]
+  grind
 
 /-- Nonsingularity transfers forward along the change of variables. -/
 theorem nonsingular_variableChange_iff :

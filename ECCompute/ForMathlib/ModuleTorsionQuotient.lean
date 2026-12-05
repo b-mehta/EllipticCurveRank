@@ -126,8 +126,8 @@ public def prodQuotEquiv (P : Submodule R M) (Q : Submodule R N) :
 
 /-- The subtype of a product submodule is the product of the subtypes. -/
 public def prodSubtypeEquiv (S : Submodule R M) (T : Submodule R N) : ↥(S.prod T) ≃ ↥S × ↥T where
-  toFun x := (⟨x.1.1, x.2.1⟩, ⟨x.1.2, x.2.2⟩)
-  invFun y := ⟨(y.1.1, y.2.1), y.1.2, y.2.2⟩
+  toFun x := (⟨x.val.fst, x.property.left⟩, ⟨x.val.snd, x.property.right⟩)
+  invFun y := ⟨(y.fst.val, y.snd.val), y.fst.property, y.snd.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
