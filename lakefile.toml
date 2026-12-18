@@ -13,7 +13,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "1c811209263e48e3ab54476e15812379468913c9"
+rev = "c0f3a6aca77138a063a49efab1e68ae888c4b330"
 
 [[lean_lib]]
 name = "ECCompute"
