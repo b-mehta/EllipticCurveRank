@@ -116,8 +116,8 @@ public theorem hasRankGE_of_certificate {a₁ a₂ a₃ a₄ a₆ : ℤ} (c : Ce
     exact (hpt _ (List.getElem_mem _)).1
   -- The reduced form lets us read the `x` numerator off its flat `(magnitude, sign)` parts.
   have hxnum (i : Fin c.ρ) : (pt i).1.num =
-      (Bool.rec (motive := fun _ ↦ ℕ) c.points[i].1 0 c.points[i].2.1 : ℤ)
-        - (Bool.rec (motive := fun _ ↦ ℕ) 0 c.points[i].1 c.points[i].2.1 : ℤ) := by
+      (Bool.rec c.points[i].1 0 c.points[i].2.1 : ℤ)
+        - (Bool.rec 0 c.points[i].1 c.points[i].2.1 : ℤ) := by
     obtain ⟨hcx, hdx, -, -⟩ := hco i
     simp only [hptdef]
     rw [decode_num hcx hdx]
@@ -128,8 +128,8 @@ public theorem hasRankGE_of_certificate {a₁ a₂ a₃ a₄ a₆ : ℤ} (c : Ce
     rw [decode_den hcx hdx]
   have hBmat : ∀ i j, F2Invert.toMat c.B c.ρ i j =
       (lambdaBitK c.a₂ c.a₄ (ls j).1 (qrMask (ls j).1) ((ls j).2 % (ls j).1).toNat
-        (Bool.rec (motive := fun _ ↦ ℕ) c.points[i].1 0 c.points[i].2.1)
-        (Bool.rec (motive := fun _ ↦ ℕ) 0 c.points[i].1 c.points[i].2.1)
+        (Bool.rec c.points[i].1 0 c.points[i].2.1)
+        (Bool.rec 0 c.points[i].1 c.points[i].2.1)
         c.points[i].2.2.1 : ZMod 2) :=
     checkB_true hlenB hlenP hlenL hlenQ hB
   set E : Type := (curveQ c.a₂ c.a₄ c.a₆).toAffine.Point

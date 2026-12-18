@@ -177,8 +177,8 @@ noncomputable def checkBGo (a₂ a₄ : Int) (ls : List (Nat × Nat × Nat)) (B 
     (pt : List (Nat × Bool × Nat × Nat × Nat)) : Bool :=
   B.rec (fun _ ↦ true)
     (fun b _ ih pt ↦ pt.rec true
-      (fun p ps _ ↦ (checkBRow a₂ a₄ (Bool.rec (motive := fun _ ↦ Nat) p.1 0 p.2.1)
-          (Bool.rec (motive := fun _ ↦ Nat) 0 p.1 p.2.1) p.2.2.1 b ls).and
+      (fun p ps _ ↦ (checkBRow a₂ a₄ (Bool.rec p.1 0 p.2.1)
+          (Bool.rec 0 p.1 p.2.1) p.2.2.1 b ls).and
         (ih ps))) pt
 
 /-- `true` iff each triple's mask equals `qrMask p` for its prime `p`. -/
@@ -196,7 +196,7 @@ noncomputable def checkB (a₂ a₄ : Int) (ls : List (Nat × Int)) (q B : List 
 
 /-- `true` iff the integer `a` is negative. -/
 noncomputable def intSignNeg (a : Int) : Bool :=
-  Int.rec (motive := fun _ ↦ Bool) (fun _ ↦ false) (fun _ ↦ true) a
+  Int.rec (fun _ ↦ false) (fun _ ↦ true) a
 
 /-- `true` iff the point with `x = (if sx then -xn else xn) / xd` and `y = yn / yd` satisfies the
 cleared short-model identity `yn²·xd³ = xn³·yd² + a₂·xn²·xd·yd² + a₄·xn·xd²·yd² + a₆·xd³·yd²`, with
@@ -218,13 +218,13 @@ noncomputable def checkPointShortNat (a₂A a₄A a₆A : Nat) (s₂ s₄ s₆ :
   -- move every term to one side of `L - RHS = 0`: a term counts toward `pos` when its own
   -- contribution to that difference is positive, toward `neg` otherwise.
   let pos := mL.add ((Bool.rec (motive := fun _ ↦ Nat) 0 m1 sx).add
-    ((Bool.rec (motive := fun _ ↦ Nat) 0 m2 s₂).add
-      ((Bool.rec (motive := fun _ ↦ Nat) 0 m3 s3).add
-        (Bool.rec (motive := fun _ ↦ Nat) 0 m4 s₆))))
+    ((Bool.rec 0 m2 s₂).add
+      ((Bool.rec 0 m3 s3).add
+        (Bool.rec 0 m4 s₆))))
   let neg := (Bool.rec (motive := fun _ ↦ Nat) m1 0 sx).add
-    ((Bool.rec (motive := fun _ ↦ Nat) m2 0 s₂).add
-      ((Bool.rec (motive := fun _ ↦ Nat) m3 0 s3).add
-        (Bool.rec (motive := fun _ ↦ Nat) m4 0 s₆)))
+    ((Bool.rec m2 0 s₂).add
+      ((Bool.rec m3 0 s3).add
+        (Bool.rec m4 0 s₆)))
   pos.beq neg
 
 /-- `true` iff every point in `pts` lies on the short model `⟨0, a₂, 0, a₄, a₆⟩` and has both
