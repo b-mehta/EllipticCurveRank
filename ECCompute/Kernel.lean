@@ -218,13 +218,13 @@ noncomputable def checkPointShortNat (a₂A a₄A a₆A : Nat) (s₂ s₄ s₆ :
   -- move every term to one side of `L - RHS = 0`: a term counts toward `pos` when its own
   -- contribution to that difference is positive, toward `neg` otherwise.
   let pos := mL.add ((Bool.rec (motive := fun _ ↦ Nat) 0 m1 sx).add
-    ((Bool.rec 0 m2 s₂).add
-      ((Bool.rec 0 m3 s3).add
-        (Bool.rec 0 m4 s₆))))
+    ((Bool.rec (motive := fun _ ↦ Nat) 0 m2 s₂).add
+      ((Bool.rec (motive := fun _ ↦ Nat) 0 m3 s3).add
+        (Bool.rec (motive := fun _ ↦ Nat) 0 m4 s₆))))
   let neg := (Bool.rec (motive := fun _ ↦ Nat) m1 0 sx).add
-    ((Bool.rec m2 0 s₂).add
-      ((Bool.rec m3 0 s3).add
-        (Bool.rec m4 0 s₆)))
+    ((Bool.rec (motive := fun _ ↦ Nat) m2 0 s₂).add
+      ((Bool.rec (motive := fun _ ↦ Nat) m3 0 s3).add
+        (Bool.rec (motive := fun _ ↦ Nat) m4 0 s₆)))
   pos.beq neg
 
 /-- `true` iff every point in `pts` lies on the short model `⟨0, a₂, 0, a₄, a₆⟩` and has both
