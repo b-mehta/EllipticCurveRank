@@ -98,16 +98,39 @@ public theorem hasRankGE_of_certificate {a₁ a₂ a₃ a₄ a₆ : ℤ} (c : Ce
     exact hasRankGE_of_addEquiv C.pointAddEquiv (hsm ▸ this)
   clear h₂ h₄ h₆ a₁ a₂ a₃ a₄ a₆
   rw [checkPoints_iff] at hpt
-  set pt : Fin c.ρ → ℚ × ℚ := fun i ↦ c.points[i]
+  have hbridge : curveQ c.a₂ c.a₄ c.a₆ = ⟨0, c.a₂, 0, c.a₄, c.a₆⟩ := curve_baseChange_eq
+  -- The `i`th generating point, decoded from its flat `(xnA, xs, xd, ynA, yd)` encoding.
+  set pt : Fin c.ρ → ℚ × ℚ := fun i ↦
+    ((if c.points[i].2.1 then -(c.points[i].1 : ℚ) else (c.points[i].1 : ℚ)) /
+        (c.points[i].2.2.1 : ℚ), (c.points[i].2.2.2.1 : ℚ) / (c.points[i].2.2.2.2 : ℚ)) with hptdef
   set ls : Fin c.ρ → ℕ × ℤ := fun j ↦ c.labels[j]
   replace hlsP (j : Fin c.ρ) : (ls j).1.Prime := checkPrimes_true hlsP _ (List.getElem_mem _)
   replace hlsC (j : Fin c.ρ) : DescentHyp c.a₂ c.a₄ c.a₆ (ls j).1 (ls j).2 :=
     descentHyp_of_checkLabels hlsC (List.getElem_mem _) (hlsP j)
-  replace hpt (i : Fin c.ρ) : (curveQ c.a₂ c.a₄ c.a₆).toAffine.Equation (pt i).1 (pt i).2 :=
-    hpt _ (List.getElem_mem _)
+  -- Each listed point is in lowest terms with positive denominators.
+  have hco (i : Fin c.ρ) : c.points[i].1.Coprime c.points[i].2.2.1 ∧ 0 < c.points[i].2.2.1
+      ∧ c.points[i].2.2.2.1.Coprime c.points[i].2.2.2.2 ∧ 0 < c.points[i].2.2.2.2 :=
+    (hpt _ (List.getElem_mem _)).2
+  replace hpt (i : Fin c.ρ) : (curveQ c.a₂ c.a₄ c.a₆).toAffine.Equation (pt i).1 (pt i).2 := by
+    rw [hbridge]
+    exact (hpt _ (List.getElem_mem _)).1
+  -- The reduced form lets us read the `x` numerator off its flat `(magnitude, sign)` parts.
+  have hxnum (i : Fin c.ρ) : (pt i).1.num =
+      (Bool.rec (motive := fun _ ↦ ℕ) c.points[i].1 0 c.points[i].2.1 : ℤ)
+        - (Bool.rec (motive := fun _ ↦ ℕ) 0 c.points[i].1 c.points[i].2.1 : ℤ) := by
+    obtain ⟨hcx, hdx, -, -⟩ := hco i
+    simp only [hptdef]
+    rw [decode_num hcx hdx]
+    cases c.points[i].2.1 <;> simp
+  have hxden (i : Fin c.ρ) : c.points[i].2.2.1 = (pt i).1.den := by
+    obtain ⟨hcx, hdx, -, -⟩ := hco i
+    simp only [hptdef]
+    rw [decode_den hcx hdx]
   have hBmat : ∀ i j, F2Invert.toMat c.B c.ρ i j =
       (lambdaBitK c.a₂ c.a₄ (ls j).1 (qrMask (ls j).1) ((ls j).2 % (ls j).1).toNat
-        (pt i).1.num.toNat (-(pt i).1.num).toNat (pt i).1.den : ZMod 2) :=
+        (Bool.rec (motive := fun _ ↦ ℕ) c.points[i].1 0 c.points[i].2.1)
+        (Bool.rec (motive := fun _ ↦ ℕ) 0 c.points[i].1 c.points[i].2.1)
+        c.points[i].2.2.1 : ZMod 2) :=
     checkB_true hlenB hlenP hlenL hlenQ hB
   set E : Type := (curveQ c.a₂ c.a₄ c.a₆).toAffine.Point
   set φ : E →+ (Fin c.ρ → ZMod 2) := AddMonoidHom.pi (fun j ↦ lambdaHom (hlsC j)) with hφ
@@ -123,7 +146,7 @@ public theorem hasRankGE_of_certificate {a₁ a₂ a₃ a₄ a₆ : ℤ} (c : Ce
       ext i j
       rw [hφ, AddMonoidHom.pi_apply, lambdaHom_apply, hg,
         ← lambdaBitK_eq (hlsC j) (hns i) (intResNat_cast (hlsC j).prime.ne_zero)
-          (Int.toNat_sub_toNat_neg (pt i).1.num).symm rfl]
+          (hxnum i) (hxden i)]
       simp [hBmat]
     rw [hrow]
     exact Matrix.linearIndependent_rows_of_isUnit (F2Invert.checkInv_isUnit hlenB hlenM hinv)
