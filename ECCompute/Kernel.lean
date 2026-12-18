@@ -194,8 +194,7 @@ noncomputable def checkB (a₂ a₄ : Int) (ls : List (Nat × Int)) (q B : List 
 
 /-! ## Point on curve -/
 
-/-- `true` iff the integer `a` is negative (`Int.negSucc`), read off the constructor with `Int.rec`
-so the kernel never routes the sign test through `Decidable`. -/
+/-- `true` iff the integer `a` is negative. -/
 noncomputable def intSignNeg (a : Int) : Bool :=
   Int.rec (motive := fun _ ↦ Bool) (fun _ ↦ false) (fun _ ↦ true) a
 

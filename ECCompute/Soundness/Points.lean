@@ -14,7 +14,7 @@ public import ECCompute.Soundness.Fold
 `checkPoints_iff` shows that the kernel check `ECCompute.checkPoints` (from `Kernel`) over the flat
 point encoding `(xnA, xs, xd, ynA, yd)` holds exactly when every decoded point satisfies the affine
 Weierstrass equation of the short model `⟨0, a₂, 0, a₄, a₆⟩` and is in lowest terms with positive
-denominators (the reduced form the descent character relies on).
+denominators.
 -/
 
 namespace ECCompute
@@ -27,7 +27,7 @@ variable {a₂ a₄ a₆ : ℤ}
 with the `x` numerator recovered from its magnitude `xn` and sign `sx`. -/
 theorem checkPointShortNat_intId {xn : ℕ} {sx : Bool} {xd yn yd : ℕ} :
     checkPointShortNat a₂.natAbs a₄.natAbs a₆.natAbs (intSignNeg a₂) (intSignNeg a₄)
-        (intSignNeg a₆) xn sx xd yn yd = true ↔
+        (intSignNeg a₆) xn sx xd yn yd ↔
       (yn : ℤ) ^ 2 * (xd : ℤ) ^ 3 =
         (if sx then -(xn : ℤ) else (xn : ℤ)) ^ 3 * (yd : ℤ) ^ 2 +
           a₂ * (if sx then -(xn : ℤ) else (xn : ℤ)) ^ 2 * (xd : ℤ) * (yd : ℤ) ^ 2 +
@@ -67,15 +67,14 @@ theorem intId_iff_equation {xn : ℕ} {sx : Bool} {xd yn yd : ℕ}
 decoded rational point satisfies the short-model equation. -/
 theorem checkPointShortNat_iff {xn : ℕ} {sx : Bool} {xd yn yd : ℕ} (hxd : 0 < xd) (hyd : 0 < yd) :
     checkPointShortNat a₂.natAbs a₄.natAbs a₆.natAbs (intSignNeg a₂) (intSignNeg a₄)
-        (intSignNeg a₆) xn sx xd yn yd = true ↔
+        (intSignNeg a₆) xn sx xd yn yd ↔
       (⟨0, a₂, 0, a₄, a₆⟩ : WeierstrassCurve ℚ).toAffine.Equation
         ((if sx then -(xn : ℚ) else (xn : ℚ)) / (xd : ℚ)) ((yn : ℚ) / (yd : ℚ)) :=
   checkPointShortNat_intId.trans
     (intId_iff_equation (by exact mod_cast hxd.ne') (by exact mod_cast hyd.ne'))
 
 /-- `checkPoints` holds iff every listed point, decoded from its flat `(xnA, xs, xd, ynA, yd)`
-encoding, satisfies the short-model equation and is in lowest terms with positive denominators (the
-reduced form the descent character relies on). -/
+encoding, satisfies the short-model equation and is in lowest terms with positive denominators. -/
 public theorem checkPoints_iff {pts : List (ℕ × Bool × ℕ × ℕ × ℕ)} :
     checkPoints a₂ a₄ a₆ pts ↔
       ∀ p ∈ pts, ((⟨0, a₂, 0, a₄, a₆⟩ : WeierstrassCurve ℚ).toAffine.Equation
@@ -83,7 +82,7 @@ public theorem checkPoints_iff {pts : List (ℕ × Bool × ℕ × ℕ × ℕ)} :
           ((p.2.2.2.1 : ℚ) / (p.2.2.2.2 : ℚ)) ∧
         p.1.Coprime p.2.2.1 ∧ 0 < p.2.2.1 ∧ p.2.2.2.1.Coprime p.2.2.2.2 ∧ 0 < p.2.2.2.2) := by
   rw [checkPoints, allList_iff]
-  refine forall_congr' fun p => imp_congr_right fun _ => ?_
+  refine forall_congr' fun p ↦ imp_congr_right fun _ ↦ ?_
   obtain ⟨xn, sx, xd, yn, yd⟩ := p
   simp only [Bool.and_eq_true, Nat.beq_eq, Nat.ble_eq, Nat.Coprime]
   constructor
