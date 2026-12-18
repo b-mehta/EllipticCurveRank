@@ -63,25 +63,7 @@ meta def parseLine (line : String) : Option (Int × Nat × Int × Nat) :=
   | _ => none
 
 /-- The flat point encoding type `ℕ × Bool × ℕ × ℕ × ℕ` as an `Expr`. -/
-meta def flatPointTy : Expr :=
-  let n := mkConst ``Nat
-  let b := mkConst ``Bool
-  let prod := fun x y ↦ mkApp2 (mkConst ``Prod [Level.zero, Level.zero]) x y
-  prod n (prod b (prod n (prod n n)))
-
-/-- The flat point encoding `(xnA, xs, xd, ynA, yd)` as an `Expr` of type `ℕ × Bool × ℕ × ℕ × ℕ`,
-computed host-side from a point's reduced coordinates `x = xn/xd`, `y = yn/yd`: `xnA = |xn|`,
-`xs = decide (xn < 0)`, `xd`, `ynA = |yn|`, `yd`. -/
-meta def flatPointExpr (xn : Int) (xd : Nat) (yn : Int) (yd : Nat) : Expr :=
-  let n := mkConst ``Nat
-  let b := mkConst ``Bool
-  let prod := fun x y ↦ mkApp2 (mkConst ``Prod [Level.zero, Level.zero]) x y
-  let mk := fun tx ty vx vy ↦
-    mkAppN (mkConst ``Prod.mk [Level.zero, Level.zero]) #[tx, ty, vx, vy]
-  mk n (prod b (prod n (prod n n))) (toExpr xn.natAbs)
-    (mk b (prod n (prod n n)) (toExpr (decide (xn < 0)))
-      (mk n (prod n n) (toExpr xd)
-        (mk n n (toExpr yn.natAbs) (toExpr yd))))
+meta def flatPointTy : Expr := toTypeExpr (α := ℕ × Bool × ℕ × ℕ × ℕ)
 
 /-- Parse one line `"p θ"` of a labels file into the descent column `(p, θ)`. -/
 meta def parseLabel (line : String) : Option (Nat × Int) :=
@@ -195,8 +177,9 @@ meta def buildMats (sA2 sA4 : Int) (xs : List (Int × Nat)) (ls : List (Nat × I
 `sA2, sA4, sA6` are the precomputed integers `a₁²+4a₂`, `16a₄+8a₁a₃`, `64a₆+16a₃²`. -/
 meta def mkCertExpr (ρ : Nat) (pts : Array (Int × Nat × Int × Nat)) (ls : Array (Nat × Int))
     (B M : List Nat) (t tp : Nat) (sA2 sA4 sA6 : Int) : MetaM Expr := do
-  let ptExprs := pts.toList.map fun (xn, xd, yn, yd) ↦ flatPointExpr xn xd yn yd
-  let pointsE ← mkListLit flatPointTy ptExprs
+  -- Emit each point as the flat encoding `(|xn|, decide (xn < 0), xd, |yn|, yd)`.
+  let pointsE := toExpr (pts.toList.map fun (xn, xd, yn, yd) ↦
+    ((xn.natAbs, decide (xn < 0), xd, yn.natAbs, yd) : ℕ × Bool × ℕ × ℕ × ℕ))
   let q := ls.toList.map fun l ↦ CertifyEval.qrMaskEval l.1
   -- Reduce the big coefficients mod the label-prime product `P` once, host-side, and emit `P` with
   -- the three residues as flat `Nat` literals the per-label kernel loop reads (`checkLabels`).
