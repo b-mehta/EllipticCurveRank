@@ -74,7 +74,8 @@ public lemma map_range_lsmul (e : H ≃ₗ[R] K) (a : R) :
     (LinearMap.range (LinearMap.lsmul R H a)).map (e : H →ₗ[R] K) =
       LinearMap.range (LinearMap.lsmul R K a) := by
   ext z
-  simp only [Submodule.mem_map, LinearMap.mem_range, LinearMap.lsmul_apply, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearMap.mem_range, LinearMap.lsmul_apply,
+    LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
     exact ⟨e y, by rw [map_smul]⟩
@@ -85,7 +86,7 @@ public lemma map_range_lsmul (e : H ≃ₗ[R] K) (a : R) :
 public lemma map_torsionBy (e : H ≃ₗ[R] K) (a : R) :
     (Submodule.torsionBy R H a).map (e : H →ₗ[R] K) = Submodule.torsionBy R K a := by
   ext z
-  simp only [Submodule.mem_map, Submodule.mem_torsionBy_iff, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, Submodule.mem_torsionBy_iff, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨y, hy, rfl⟩
     rw [← map_smul, hy, map_zero]
